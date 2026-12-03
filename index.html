@@ -170,12 +170,19 @@ $('goplan').onclick = function(){
   var ranges = rr.ranges
   msg('')
   $('goplan').disabled = true; $('goplan').textContent = 'جاري التجهيز...'
-  api('plan', {ranges:ranges, days:parseInt($('days').value,10)||6, mode:$('mode').value, target:$('target').value, notes:$('notes').value})
-    .then(function(j){
+  var body = {ranges:ranges, days:parseInt($('days').value,10)||6, mode:$('mode').value, target:$('target').value, notes:$('notes').value}
+  var tries = 0
+  function attempt(){
+    tries++
+    api('plan', body).then(function(j){
+      if(j.__status === 200 && j.days){ $('goplan').disabled=false; $('goplan').textContent='اقترح تقسيم'; last = j; drawResult(j); return }
+      // الاقتراح بيرجع شكل غلط أحيانًا من الموديل — بنعيد المحاولة لوحده
+      if(tries < 3 && j.__status === 502 && /مش مظبوط/.test(j.error||'')){ attempt(); return }
       $('goplan').disabled = false; $('goplan').textContent = 'اقترح تقسيم'
-      if(j.__status !== 200 || !j.days){ msg(j.error || 'ماعرفتش أجهز الاقتراح، جرّب تاني'); return }
-      last = j; drawResult(j)
+      msg(j.error || 'ماعرفتش أجهز الاقتراح، جرّب تاني')
     }).catch(function(){ $('goplan').disabled=false; $('goplan').textContent='اقترح تقسيم'; msg('مشكلة في الاتصال') })
+  }
+  attempt()
 }
 function drawResult(j){
   var rows = j.days.map(function(d){
