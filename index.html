@@ -74,7 +74,8 @@ tr:nth-child(even) td{background:var(--z2)}
   <div class="tiny" id="sum" style="margin-top:10px"></div>
 </div>
 <script>
-var API = location.origin + '/functions/v1/staff-planner'
+var BASE = 'https://cepwwgtnfefljgwmrwma.supabase.co'
+var API = BASE + '/functions/v1/staff-planner'
 var KEY = 'sb_publishable_DMd9EaBCYomsCtVw2Xfv7g_u66hJ01q'
 var tok = sessionStorage.getItem('sp_tok') || ''
 var role = '', consented = false, last = null
@@ -100,11 +101,11 @@ function doLogin(){
   var u = $('u').value.trim(), p = $('p').value
   if(!u || !p){ msg('اكتب الجوال وكلمة السر'); return }
   msg('')
-  var em = u.indexOf('@') > -1 ? Promise.resolve(u) : fetch(location.origin + '/rest/v1/rpc/login_email_for_phone', {method:'POST', headers:{'apikey':KEY,'Content-Type':'application/json'}, body:JSON.stringify({p_phone:u})}).then(function(r){ return r.json() }).catch(function(){ return null })
+  var em = u.indexOf('@') > -1 ? Promise.resolve(u) : fetch(BASE + '/rest/v1/rpc/login_email_for_phone', {method:'POST', headers:{'apikey':KEY,'Content-Type':'application/json'}, body:JSON.stringify({p_phone:u})}).then(function(r){ return r.json() }).catch(function(){ return null })
   em.then(function(email){
     var e = (typeof email === 'string' && email) ? email : (u.indexOf('@') > -1 ? u : '')
     if(!e){ msg('الرقم مش موجود'); return }
-    return fetch(location.origin + '/auth/v1/token?grant_type=password', {method:'POST', headers:{'apikey':KEY,'Content-Type':'application/json'}, body:JSON.stringify({email:e, password:p})})
+    return fetch(BASE + '/auth/v1/token?grant_type=password', {method:'POST', headers:{'apikey':KEY,'Content-Type':'application/json'}, body:JSON.stringify({email:e, password:p})})
       .then(function(r){ return r.json() }).then(function(j){
         if(!j.access_token){ msg('الجوال أو كلمة السر غلط'); return }
         tok = j.access_token; sessionStorage.setItem('sp_tok', tok); $('p').value=''; afterLogin()
