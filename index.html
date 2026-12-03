@@ -1,0 +1,169 @@
+<!doctype html><html lang="ar" dir="rtl"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><title>منظّم الخطط - للمعلمين</title>
+<style>
+:root{--bg:#fbf7ea;--z1:#eadfc3;--z2:#fbf7ea;--ink:#231a0e;--mute:#6b5c46;--pri:#1f6b3a;--bad:#a12a1f;--line:#d8c9a8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,'Segoe UI',Tahoma,Arial,sans-serif}
+.wrap{max-width:640px;margin:0 auto;padding:14px 12px 40px}
+h1{font-size:19px;margin:6px 0 2px}h2{font-size:16px;margin:16px 0 8px}
+.sub{color:var(--mute);font-size:13px;margin-bottom:12px}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+label{display:block;font-size:13px;color:var(--mute);margin:8px 0 4px}
+input,select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;font:inherit;background:#fff;color:var(--ink)}
+textarea{min-height:70px;resize:vertical}
+button{font:inherit;padding:11px 14px;border-radius:10px;border:1px solid var(--pri);background:var(--pri);color:#fff;width:100%;margin-top:10px}
+button.sec{background:#fff;color:var(--pri)}
+button:disabled{opacity:.5}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.rg{display:flex;gap:6px;margin-bottom:6px;align-items:center}
+.rg input{text-align:center}
+.rg .n{flex:0 0 26px;color:var(--mute);font-size:13px}
+.err{background:#fdeceb;color:var(--bad);border:1px solid #f0c4c0;border-radius:9px;padding:9px;margin-top:10px;font-size:14px}
+.ok{background:#eaf5ee;color:var(--pri);border:1px solid #bfdcc9;border-radius:9px;padding:9px;margin-top:10px;font-size:14px}
+table{width:100%;border-collapse:collapse;margin-top:6px;font-size:14px}
+th,td{border:1px solid var(--line);padding:7px 6px;text-align:right;vertical-align:top}
+th{background:var(--z1);font-weight:600}
+tr:nth-child(even) td{background:var(--z2)}
+.tiny{font-size:12px;color:var(--mute);line-height:1.5}
+.warn{background:#fff8e1;border:1px solid #e8d49a;border-radius:9px;padding:9px;font-size:13px;margin-top:8px}
+.hide{display:none}
+</style></head><body><div class="wrap">
+<div class="row" style="align-items:baseline"><h1>منظّم الخطط</h1><div style="text-align:left"><button class="sec" style="width:auto;padding:6px 10px;margin:0" id="out">خروج</button></div></div>
+<div class="sub">للمعلمين والإدارة فقط - مش جزء من تطبيق الطالب</div>
+<div id="msg"></div>
+<div id="login" class="card">
+  <label>الجوال أو البريد</label><input id="u" inputmode="tel" autocomplete="username">
+  <label>كلمة السر</label><input id="p" type="password" autocomplete="current-password">
+  <button id="golog">دخول</button>
+  <div class="tiny" style="margin-top:8px">نفس رقم الجوال وكلمة السر بتوع التطبيق.</div>
+</div>
+<div id="consent" class="card hide">
+  <h2>قبل ما تبدأ</h2>
+  <div class="tiny">
+  الأداة دي بتستخدم خدمة ذكاء اصطناعي من جوجل (النسخة المجانية) عشان ترتّب تقسيم الخطة.<br>
+  اللي بيتبعت لجوجل: أرقام السور والآيات، عدد الأيام، والكلام اللي انت بتكتبه في خانة الملاحظات.<br>
+  اللي مابيتبعتش أبدًا: أسماء الطلبة، أرقامهم، بياناتهم، أو أي حاجة عن حساباتهم.<br>
+  اكتب ملاحظاتك بدون أسماء طلبة.<br>
+  الخدمة المجانية ممكن جوجل تستخدم المحتوى لتحسين منتجاتها، ومراجعين بشريين ممكن يقرأوه.<br>
+  الأداة للمعلمين فقط، والاستخدام لمن هو 18 سنة أو أكبر.
+  </div>
+  <label style="display:flex;gap:8px;align-items:flex-start;margin-top:12px"><input type="checkbox" id="agr" style="width:auto;margin-top:5px"><span>أنا 18 سنة أو أكبر، وموافق على الشروط دي.</span></label>
+  <button id="goconsent" disabled>أوافق وأكمل</button>
+</div>
+<div id="tool" class="card hide">
+  <h2>خطة جديدة</h2>
+  <label>نوع الخطة</label>
+  <select id="mode"><option value="new">حفظ جديد</option><option value="review">تثبيت / مراجعة</option></select>
+  <label>المقاطع (رقم السورة، من آية، إلى آية)</label>
+  <div id="rgs"></div>
+  <button class="sec" id="addrg" style="margin-top:2px">+ مقطع</button>
+  <div class="row" style="margin-top:10px">
+    <div><label>عدد الأيام</label><input id="days" type="number" min="1" max="30" value="6"></div>
+    <div><label>المطلوب في اليوم</label><input id="target" placeholder="مثال: نص صفحة"></div>
+  </div>
+  <label>ملاحظاتك (بدون أسماء طلبة)</label>
+  <textarea id="notes" placeholder="مثال: الطالب ضعيف في المتشابهات، خلي المراجعة يوم الخميس"></textarea>
+  <button id="goplan">اقترح تقسيم</button>
+  <div class="warn">التقسيم اقتراح للمعلم يراجعه ويعدّله. تقسيم التطبيق نفسه للطلبة شغال بدون ذكاء اصطناعي.</div>
+</div>
+<div id="res" class="card hide">
+  <h2>الاقتراح</h2>
+  <div id="restab"></div>
+  <button class="sec" id="copy">نسخ الجدول</button>
+  <button class="sec" id="again">تعديل وإعادة</button>
+  <div class="tiny" id="sum" style="margin-top:10px"></div>
+</div>
+<script>
+var API = location.origin + '/functions/v1/staff-planner'
+var KEY = 'sb_publishable_DMd9EaBCYomsCtVw2Xfv7g_u66hJ01q'
+var tok = sessionStorage.getItem('sp_tok') || ''
+var role = '', consented = false, last = null
+function $(id){return document.getElementById(id)}
+function msg(html, cls){ $('msg').innerHTML = html ? '<div class="'+(cls||'err')+'">'+html+'</div>' : '' }
+function show(id){ ['login','consent','tool','res'].forEach(function(k){ $(k).classList.toggle('hide', k!==id) }) }
+function h(s){ return String(s==null?'':s).replace(/[&<>"]/g, function(c){ return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c] }) }
+function api(op, body){
+  var b = Object.assign({op:op}, body||{})
+  return fetch(API, {method:'POST', headers:{'apikey':KEY,'Authorization':'Bearer '+tok,'Content-Type':'application/json'}, body:JSON.stringify(b)})
+    .then(function(r){ return r.json().then(function(j){ j.__status = r.status; return j }) })
+}
+function afterLogin(){
+  if(!tok) { show('login'); return }
+  api('me').then(function(j){
+    if(j.__status !== 200){ tok=''; sessionStorage.removeItem('sp_tok'); show('login'); msg(j.error||'الدخول انتهى، سجّل تاني'); return }
+    role = j.role || ''; consented = !!j.consented
+    if(!consented){ show('consent') } else { show('tool') }
+  }).catch(function(){ msg('مشكلة في الاتصال') })
+}
+$('u').addEventListener('input', function(){ msg('') })
+function doLogin(){
+  var u = $('u').value.trim(), p = $('p').value
+  if(!u || !p){ msg('اكتب الجوال وكلمة السر'); return }
+  msg('')
+  var em = u.indexOf('@') > -1 ? Promise.resolve(u) : fetch(location.origin + '/rest/v1/rpc/login_email_for_phone', {method:'POST', headers:{'apikey':KEY,'Content-Type':'application/json'}, body:JSON.stringify({p_phone:u})}).then(function(r){ return r.json() }).catch(function(){ return null })
+  em.then(function(email){
+    var e = (typeof email === 'string' && email) ? email : (u.indexOf('@') > -1 ? u : '')
+    if(!e){ msg('الرقم مش موجود'); return }
+    return fetch(location.origin + '/auth/v1/token?grant_type=password', {method:'POST', headers:{'apikey':KEY,'Content-Type':'application/json'}, body:JSON.stringify({email:e, password:p})})
+      .then(function(r){ return r.json() }).then(function(j){
+        if(!j.access_token){ msg('الجوال أو كلمة السر غلط'); return }
+        tok = j.access_token; sessionStorage.setItem('sp_tok', tok); $('p').value=''; afterLogin()
+      })
+  }).catch(function(){ msg('مشكلة في الاتصال') })
+}
+$('golog').onclick = doLogin
+$('p').addEventListener('keydown', function(e){ if(e.key==='Enter'){ e.preventDefault(); doLogin() } })
+$('out').onclick = function(){ tok=''; sessionStorage.removeItem('sp_tok'); show('login'); msg('') }
+$('agr').onchange = function(){ $('goconsent').disabled = !$('agr').checked }
+$('goconsent').onclick = function(){
+  api('consent').then(function(j){ if(j.__status===200){ consented=true; show('tool') } else { msg(j.error||'حصلت مشكلة') } })
+}
+function rgRow(s,f,t){
+  var d = document.createElement('div'); d.className='rg'
+  d.innerHTML = '<input class="s" inputmode="numeric" placeholder="السورة" value="'+(s||'')+'"><input class="f" inputmode="numeric" placeholder="من" value="'+(f||'')+'"><input class="t" inputmode="numeric" placeholder="إلى" value="'+(t||'')+'"><span class="n"></span>'
+  $('rgs').appendChild(d); renum()
+}
+function renum(){ Array.prototype.forEach.call(document.querySelectorAll('#rgs .rg .n'), function(n,i){ n.textContent = (i+1) }) }
+$('addrg').onclick = function(){ if(document.querySelectorAll('#rgs .rg').length < 12) rgRow('','','') }
+rgRow('','','')
+function readRanges(){
+  var out = []
+  Array.prototype.forEach.call(document.querySelectorAll('#rgs .rg'), function(d){
+    var s = parseInt(d.querySelector('.s').value,10), f = parseInt(d.querySelector('.f').value,10), t = parseInt(d.querySelector('.t').value,10)
+    if(s) out.push({s:s, f:(f||1), t:(t||f||1)})
+  })
+  return out
+}
+$('goplan').onclick = function(){
+  var ranges = readRanges()
+  if(!ranges.length){ msg('اكتب السورة والآيات'); return }
+  msg('')
+  $('goplan').disabled = true; $('goplan').textContent = 'جاري التجهيز...'
+  api('plan', {ranges:ranges, days:parseInt($('days').value,10)||6, mode:$('mode').value, target:$('target').value, notes:$('notes').value})
+    .then(function(j){
+      $('goplan').disabled = false; $('goplan').textContent = 'اقترح تقسيم'
+      if(j.__status !== 200 || !j.days){ msg(j.error || 'ماعرفتش أجهز الاقتراح، جرّب تاني'); return }
+      last = j; drawResult(j)
+    }).catch(function(){ $('goplan').disabled=false; $('goplan').textContent='اقترح تقسيم'; msg('مشكلة في الاتصال') })
+}
+function drawResult(j){
+  var rows = j.days.map(function(d){
+    var rs = (d.ranges||[]).map(function(r){ return 'سورة '+r.surah+' من '+r.from+' إلى '+r.to }).join('<br>')
+    return '<tr><td>'+d.day+'</td><td>'+rs+'</td><td>'+h(d.note||'')+'</td></tr>'
+  }).join('')
+  $('restab').innerHTML = '<table><thead><tr><th style="width:44px">اليوم</th><th>المقرر</th><th>ملاحظة</th></tr></thead><tbody>'+rows+'</tbody></table>'
+  $('sum').textContent = j.summary || ''
+  show('res')
+}
+$('copy').onclick = function(){
+  if(!last) return
+  var lines = last.days.map(function(d){
+    var rs = (d.ranges||[]).map(function(r){ return 'سورة '+r.surah+' ('+r.from+'-'+r.to+')' }).join(' + ')
+    return 'اليوم '+d.day+': '+rs+(d.note?(' - '+d.note):'')
+  })
+  var txt = lines.join('\\n')
+  if(navigator.clipboard){ navigator.clipboard.writeText(txt).then(function(){ msg('اتنسخ', 'ok') }) }
+}
+$('again').onclick = function(){ show('tool') }
+afterLogin()
+</script></div></body></html>
