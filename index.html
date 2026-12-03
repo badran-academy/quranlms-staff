@@ -54,7 +54,9 @@ tr:nth-child(even) td{background:var(--z2)}
   <h2>خطة جديدة</h2>
   <label>نوع الخطة</label>
   <select id="mode"><option value="new">حفظ جديد</option><option value="review">تثبيت / مراجعة</option></select>
-  <label>المقاطع (رقم السورة، من آية، إلى آية)</label>
+  <label>المقاطع (السورة، من آية، إلى آية)</label>
+  <div class="tiny">اكتب اسم السورة زي "الطلاق" أو اختاره من القايمة — مش لازم رقم. لو سابت "من" و"إلى" فاضيين بيتاخد السورة كلها.</div>
+  <datalist id="slist"></datalist>
   <div id="rgs"></div>
   <button class="sec" id="addrg" style="margin-top:2px">+ مقطع</button>
   <div class="row" style="margin-top:10px">
@@ -119,25 +121,53 @@ $('agr').onchange = function(){ $('goconsent').disabled = !$('agr').checked }
 $('goconsent').onclick = function(){
   api('consent').then(function(j){ if(j.__status===200){ consented=true; show('tool') } else { msg(j.error||'حصلت مشكلة') } })
 }
+var SNAMES = ['الفاتحة','البقرة','آل عمران','النساء','المائدة','الأنعام','الأعراف','الأنفال','التوبة','يونس','هود','يوسف','الرعد','إبراهيم','الحجر','النحل','الإسراء','الكهف','مريم','طه','الأنبياء','الحج','المؤمنون','النور','الفرقان','الشعراء','النمل','القصص','العنكبوت','الروم','لقمان','السجدة','الأحزاب','سبأ','فاطر','يس','الصافات','ص','الزمر','غافر','فصلت','الشورى','الزخرف','الدخان','الجاثية','الأحقاف','محمد','الفتح','الحجرات','ق','الذاريات','الطور','النجم','القمر','الرحمن','الواقعة','الحديد','المجادلة','الحشر','الممتحنة','الصف','الجمعة','المنافقون','التغابن','الطلاق','التحريم','الملك','القلم','الحاقة','المعارج','نوح','الجن','المزمل','المدثر','القيامة','الإنسان','المرسلات','النبأ','النازعات','عبس','التكوير','الانفطار','المطففين','الانشقاق','البروج','الطارق','الأعلى','الغاشية','الفجر','البلد','الشمس','الليل','الضحى','الشرح','التين','العلق','القدر','البينة','الزلزلة','العاديات','القارعة','التكاثر','العصر','الهمزة','الفيل','قريش','الماعون','الكوثر','الكافرون','النصر','المسد','الإخلاص','الفلق','الناس']
+var SAYS = [7,286,200,176,120,165,206,75,129,109,123,111,43,52,99,128,111,110,98,135,112,78,118,64,77,227,93,88,69,60,34,30,73,54,45,83,182,88,75,85,54,53,89,59,37,35,38,29,18,45,60,49,62,55,78,96,29,22,24,13,14,11,11,18,12,12,30,52,52,44,28,28,20,56,40,31,50,40,46,42,29,19,36,25,22,17,19,26,30,20,15,21,11,8,8,19,5,8,8,11,11,8,3,9,5,4,7,3,6,3,5,4,5,6]
+function normS(s){ return String(s||'').replace(/[\u064B-\u0652\u0670]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ؤ/g,'و').replace(/ئ/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,'').replace(/^سور[هة]/,'') }
+var SNORM = SNAMES.map(normS), SNORM2 = SNORM.map(function(x){ return x.replace(/^ال/,'') })
+function numAr(v){ return String(v||'').trim().replace(/[٠-٩]/g, function(d){ return '٠١٢٣٤٥٦٧٨٩'.indexOf(d) }) }
+function surahNum(v){
+  v = numAr(v)
+  if(!v) return 0
+  if(/^\d+$/.test(v)){ var n = parseInt(v,10); return (n>=1 && n<=114) ? n : -1 }
+  var q = normS(v), i = SNORM.indexOf(q)
+  if(i<0) i = SNORM2.indexOf(q.replace(/^ال/,''))
+  return i<0 ? -1 : i+1
+}
+function sName(n){ return SNAMES[(n||1)-1] || n }
+$('slist').innerHTML = SNAMES.map(function(n){ return '<option value="'+n+'">' }).join('')
 function rgRow(s,f,t){
   var d = document.createElement('div'); d.className='rg'
-  d.innerHTML = '<input class="s" inputmode="numeric" placeholder="السورة" value="'+(s||'')+'"><input class="f" inputmode="numeric" placeholder="من" value="'+(f||'')+'"><input class="t" inputmode="numeric" placeholder="إلى" value="'+(t||'')+'"><span class="n"></span>'
+  d.innerHTML = '<input class="s" list="slist" placeholder="السورة (مثال: الطلاق)" value="'+(s||'')+'"><input class="f" inputmode="numeric" placeholder="من آية" value="'+(f||'')+'"><input class="t" inputmode="numeric" placeholder="إلى آية" value="'+(t||'')+'"><span class="n"></span>'
   $('rgs').appendChild(d); renum()
 }
 function renum(){ Array.prototype.forEach.call(document.querySelectorAll('#rgs .rg .n'), function(n,i){ n.textContent = (i+1) }) }
 $('addrg').onclick = function(){ if(document.querySelectorAll('#rgs .rg').length < 12) rgRow('','','') }
 rgRow('','','')
 function readRanges(){
-  var out = []
-  Array.prototype.forEach.call(document.querySelectorAll('#rgs .rg'), function(d){
-    var s = parseInt(d.querySelector('.s').value,10), f = parseInt(d.querySelector('.f').value,10), t = parseInt(d.querySelector('.t').value,10)
-    if(s) out.push({s:s, f:(f||1), t:(t||f||1)})
-  })
-  return out
+  var out = [], err = '', rows = document.querySelectorAll('#rgs .rg')
+  for(var i=0; i<rows.length; i++){
+    var d = rows[i], n = i+1
+    var sv = d.querySelector('.s').value.trim(), fv = numAr(d.querySelector('.f').value), tv = numAr(d.querySelector('.t').value)
+    if(!sv && !fv && !tv) continue
+    var s = surahNum(sv)
+    if(s < 1){ err = sv ? ('المقطع '+n+': اسم السورة "'+sv+'" مش معروف — اكتبه زي ما هو في القايمة (مثال: الطلاق)') : ('المقطع '+n+': اكتب اسم السورة'); break }
+    var c = SAYS[s-1]
+    if(fv && !/^\d+$/.test(fv)){ err = 'المقطع '+n+': خانة "من آية" لازم تكون رقم'; break }
+    if(tv && !/^\d+$/.test(tv)){ err = 'المقطع '+n+': خانة "إلى آية" لازم تكون رقم'; break }
+    var f = fv ? parseInt(fv,10) : 1, t2 = tv ? parseInt(tv,10) : c
+    if(f < 1 || f > c){ err = 'المقطع '+n+': "من آية" لازم تكون من 1 لـ '+c+' (عدد آيات سورة '+sName(s)+')'; break }
+    if(t2 < 1 || t2 > c){ err = 'المقطع '+n+': "إلى آية" لازم تكون من 1 لـ '+c+' (عدد آيات سورة '+sName(s)+')'; break }
+    if(f > t2){ err = 'المقطع '+n+': البداية ('+f+') لازم تكون قبل النهاية ('+t2+') أو زيها'; break }
+    out.push({s:s, f:f, t:t2})
+  }
+  if(!err && !out.length) err = 'اكتب مقطع واحد على الأقل: اسم السورة ومن آية لآية'
+  return {ranges: out, err: err}
 }
 $('goplan').onclick = function(){
-  var ranges = readRanges()
-  if(!ranges.length){ msg('اكتب السورة والآيات'); return }
+  var rr = readRanges()
+  if(rr.err){ msg(rr.err); return }
+  var ranges = rr.ranges
   msg('')
   $('goplan').disabled = true; $('goplan').textContent = 'جاري التجهيز...'
   api('plan', {ranges:ranges, days:parseInt($('days').value,10)||6, mode:$('mode').value, target:$('target').value, notes:$('notes').value})
@@ -149,7 +179,7 @@ $('goplan').onclick = function(){
 }
 function drawResult(j){
   var rows = j.days.map(function(d){
-    var rs = (d.ranges||[]).map(function(r){ return 'سورة '+r.surah+' من '+r.from+' إلى '+r.to }).join('<br>')
+    var rs = (d.ranges||[]).map(function(r){ return 'سورة '+sName(r.surah)+' من '+r.from+' إلى '+r.to }).join('<br>')
     return '<tr><td>'+d.day+'</td><td>'+rs+'</td><td>'+h(d.note||'')+'</td></tr>'
   }).join('')
   $('restab').innerHTML = '<table><thead><tr><th style="width:44px">اليوم</th><th>المقرر</th><th>ملاحظة</th></tr></thead><tbody>'+rows+'</tbody></table>'
@@ -159,7 +189,7 @@ function drawResult(j){
 $('copy').onclick = function(){
   if(!last) return
   var lines = last.days.map(function(d){
-    var rs = (d.ranges||[]).map(function(r){ return 'سورة '+r.surah+' ('+r.from+'-'+r.to+')' }).join(' + ')
+    var rs = (d.ranges||[]).map(function(r){ return 'سورة '+sName(r.surah)+' ('+r.from+'-'+r.to+')' }).join(' + ')
     return 'اليوم '+d.day+': '+rs+(d.note?(' - '+d.note):'')
   })
   var txt = lines.join('\\n')
